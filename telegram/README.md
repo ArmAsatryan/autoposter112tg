@@ -50,12 +50,14 @@ npm run seed
 
 ## GitHub Actions
 
-Add these repository secrets, then push the repo:
+The workflow is enabled on [ArmAsatryan/autoposter112tg](https://github.com/ArmAsatryan/autoposter112tg/actions). It posts every day at 10:00 Armenia time (06:00 UTC) and can also be run from the Actions tab.
 
-| Secret | Required | Value |
-| --- | --- | --- |
-| `TELEGRAM_BOT_TOKEN` | Yes | BotFather token |
-| `TELEGRAM_CHANNEL` | No | Defaults to `@firebirdai` |
-| `LINKEDIN_RSS_URL` | No | LinkedIn RSS feed URL |
+Required repository secret:
 
-The workflow also commits `data/posted.json` so the same article is not sent twice. You can trigger it manually from the Actions tab.
+| Secret | Value |
+| --- | --- |
+| `TELEGRAM_BOT_TOKEN` | BotFather token |
+| `TELEGRAM_CHANNEL` | `@firebirdai` (optional; this is the default) |
+| `LINKEDIN_RSS_URL` | LinkedIn RSS feed URL (optional) |
+
+The workflow commits `telegram/data/posted.json` after each live post so the same article is not sent twice.

@@ -6,7 +6,7 @@ import { loadHighlightForToday } from "./sources/highlights.js";
 import { loadWebsiteCandidates } from "./sources/firebird.js";
 import { loadLinkedInCandidates } from "./sources/linkedin.js";
 import { loadPostedIds, savePostedIds } from "./state.js";
-import { sendTelegramPost } from "./telegram.js";
+import { sendTelegramPost, assertBotCanPost } from "./telegram.js";
 import type { Candidate } from "./types.js";
 
 const SOURCE_ORDER: Record<Candidate["source"], number> = {
@@ -17,6 +17,9 @@ const SOURCE_ORDER: Record<Candidate["source"], number> = {
 
 async function main(): Promise<void> {
   const token = requireTelegramToken();
+  if (token) {
+    await assertBotCanPost(token, config.telegramChannel);
+  }
   const posted = loadPostedIds();
   const website = await loadSource("website", loadWebsiteCandidates);
   const linkedin = await loadSource("linkedin", loadLinkedInCandidates);
