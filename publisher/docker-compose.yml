@@ -1,0 +1,86 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: publisher
+      POSTGRES_PASSWORD: publisher
+      POSTGRES_DB: telegram_publisher
+    ports:
+      - "5432:5432"
+    volumes:
+      - publisher_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U publisher -d telegram_publisher"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: >
+      sh -c "npx prisma migrate deploy --schema=packages/database/prisma/schema.prisma
+      && npm run start -w @publisher/api"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://publisher:publisher@postgres:5432/telegram_publisher?schema=public
+      REDIS_URL: redis://redis:6379
+      APP_URL: http://localhost:3000
+      API_URL: http://localhost:4000
+      API_PORT: "4000"
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: npm run start -w @publisher/worker
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://publisher:publisher@postgres:5432/telegram_publisher?schema=public
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_started
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: npm run dev -w @publisher/web -- --hostname 0.0.0.0 --port 3000
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      API_URL: http://api:4000
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  publisher_pg:

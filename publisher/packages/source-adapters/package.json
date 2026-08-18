@@ -1,0 +1,16 @@
+{
+  "name": "@publisher/source-adapters",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@publisher/shared": "*",
+    "cheerio": "^1.0.0",
+    "rss-parser": "^3.13.0"
+  }
+}

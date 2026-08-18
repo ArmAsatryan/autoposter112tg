@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SourceType {
+  WEBSITE
+  RSS
+  LINKEDIN
+  FACEBOOK
+  INSTAGRAM
+  OTHER
+}
+
+enum PostStatus {
+  DISCOVERED
+  PROCESSED
+  QUEUED
+  PUBLISHED
+  FAILED
+  SKIPPED
+}
+
+enum ImageStrategy {
+  FIRST_IMAGE
+  BEST_IMAGE
+  ALL_IMAGES
+  NO_IMAGE
+}
+
+enum PostFormat {
+  HTML
+  MARKDOWN_V2
+}
+
+model User {
+  id           String             @id @default(cuid())
+  email        String             @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  channels     TelegramChannel[]
+}
+
+model TelegramChannel {
+  id             String           @id @default(cuid())
+  userId         String
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  telegramChatId String
+  title          String
+  username       String?
+  description    String?
+  isActive       Boolean          @default(true)
+  isConnected    Boolean          @default(false)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  sources        Source[]
+  posts          Post[]
+  settings       ChannelSettings?
+  jobLogs        JobLog[]
+
+  @@unique([userId, telegramChatId])
+  @@index([userId])
+}
+
+model ChannelSettings {
+  id                        String        @id @default(cuid())
+  channelId                 String        @unique
+  channel                   TelegramChannel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  postingEnabled            Boolean       @default(true)
+  postingFrequencyMinutes   Int           @default(15)
+  defaultPostFormat         PostFormat    @default(HTML)
+  maxPostsPerDay            Int           @default(10)
+  duplicateDetectionEnabled Boolean       @default(true)
+  includeImages             Boolean       @default(true)
+  includeSourceLink         Boolean       @default(true)
+  includeTitle              Boolean       @default(true)
+  includeSummary            Boolean       @default(true)
+  autoPublish               Boolean       @default(true)
+  language                  String        @default("en")
+  timezone                  String        @default("UTC")
+  imageStrategy             ImageStrategy @default(FIRST_IMAGE)
+  customFooter              String?
+  hashtags                  String[]      @default([])
+  maxPostLength             Int           @default(1024)
+  createdAt                 DateTime      @default(now())
+  updatedAt                 DateTime      @updatedAt
+}
+
+model Source {
+  id                    String           @id @default(cuid())
+  channelId             String
+  channel               TelegramChannel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  type                  SourceType
+  name                  String
+  url                   String
+  isActive              Boolean          @default(true)
+  fetchIntervalMinutes  Int              @default(15)
+  lastCheckedAt         DateTime?
+  lastSuccessfulFetchAt DateTime?
+  lastError             String?
+  config                Json?
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+  posts                 Post[]
+
+  @@index([channelId])
+  @@index([isActive])
+}
+
+model Post {
+  id                String           @id @default(cuid())
+  channelId         String
+  channel           TelegramChannel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  sourceId          String
+  source            Source           @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  externalId        String
+  title             String?
+  content           String
+  originalUrl       String
+  imageUrl          String?
+  imageUrls         String[]         @default([])
+  contentHash       String
+  author            String?
+  sourcePublishedAt DateTime?
+  publishedAt       DateTime?
+  status            PostStatus       @default(DISCOVERED)
+  telegramMessageId String?
+  errorMessage      String?
+  errorCode         String?
+  formattedContent  String?
+  retryCount        Int              @default(0)
+  metadata          Json?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  @@unique([sourceId, externalId])
+  @@unique([channelId, originalUrl])
+  @@unique([channelId, contentHash])
+  @@index([channelId, status])
+  @@index([sourceId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model JobLog {
+  id        String           @id @default(cuid())
+  jobId     String?
+  jobName   String
+  userId    String?
+  channelId String?
+  channel   TelegramChannel? @relation(fields: [channelId], references: [id], onDelete: SetNull)
+  sourceId  String?
+  postId    String?
+  operation String
+  status    String
+  error     String?
+  metadata  Json?
+  createdAt DateTime         @default(now())
+
+  @@index([channelId])
+  @@index([userId])
+  @@index([jobName, status])
+  @@index([createdAt])
+}

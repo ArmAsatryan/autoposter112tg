@@ -1,0 +1,10 @@
+export type { SourceAdapter } from "./types.js";
+export { getAdapter, listAdapters, registerAdapter } from "./registry.js";
+export { WebsiteAdapter } from "./adapters/website.js";
+export { RssAdapter } from "./adapters/rss.js";
+export { LinkedInAdapter } from "./adapters/linkedin.js";
+export { FacebookAdapter } from "./adapters/facebook.js";
+export { InstagramAdapter } from "./adapters/instagram.js";
+export { OtherAdapter } from "./adapters/other.js";
+export { defaultNormalize } from "./normalize.js";
+export { parseFeed, toRawContent } from "./adapters/rss.js";

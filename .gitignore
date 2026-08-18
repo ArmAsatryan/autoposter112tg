@@ -5,3 +5,6 @@ dist
 .env
 .env.*
 !.env.example
+
+# Prisma migrations (a global gitignore may exclude *.sql)
+!publisher/packages/database/prisma/migrations/**/*.sql

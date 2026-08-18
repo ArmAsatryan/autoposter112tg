@@ -1,0 +1,33 @@
+{
+  "name": "telegram-auto-publisher",
+  "private": true,
+  "version": "0.1.0",
+  "description": "One Telegram bot, many channels, independent sources and publishing rules.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,worker,web -c blue,magenta,green \"npm run dev -w @publisher/api\" \"npm run dev -w @publisher/worker\" \"npm run dev -w @publisher/web\"",
+    "dev:api": "npm run dev -w @publisher/api",
+    "dev:web": "npm run dev -w @publisher/web",
+    "dev:worker": "npm run dev -w @publisher/worker",
+    "db:generate": "npm run prisma:generate -w @publisher/database",
+    "db:migrate": "npm run prisma:migrate -w @publisher/database",
+    "db:migrate:deploy": "npm run prisma:migrate:deploy -w @publisher/database",
+    "db:seed": "npm run prisma:seed -w @publisher/database",
+    "db:studio": "npm run prisma:studio -w @publisher/database",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "tsc -p tsconfig.base.json --noEmit --pretty false || true"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
