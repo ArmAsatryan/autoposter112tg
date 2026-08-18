@@ -1,12 +1,5 @@
-# Portfolio & Telegram publishing
+# Telegram Auto Publisher
 
-This repository contains the personal site, the original Firebird daily poster (`telegram/`), and the multi-channel **Telegram Auto Publisher** platform.
+One Telegram bot can publish to many channels, each with its own sources, schedules, and rules.
 
-- Platform (recommended): [`publisher/README.md`](publisher/README.md)
-- Legacy Firebird daily poster: [`telegram/README.md`](telegram/README.md)
-
-# Firebird Telegram autoposter
-
-Publishes one message a day to [@firebirdai](https://t.me/firebirdai) from [firebird.ai](https://www.firebird.ai/) and, when configured, [Firebird LinkedIn posts](https://www.linkedin.com/company/fire-bird-ai/posts/?feedView=all).
-
-Setup, local runs, and GitHub Actions secrets are in [`telegram/README.md`](telegram/README.md).
+Setup, local development, and environment variables are in [`publisher/README.md`](publisher/README.md).
