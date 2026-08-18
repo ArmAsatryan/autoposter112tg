@@ -1,0 +1,20 @@
+{
+  "name": "firebird-telegram-poster",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "post": "tsx src/run.ts",
+    "post:dry": "tsx src/run.ts --dry-run",
+    "post:force": "tsx src/run.ts --force",
+    "seed": "tsx src/run.ts --seed"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  },
+  "dependencies": {
+    "sharp": "^0.35.3"
+  }
+}
